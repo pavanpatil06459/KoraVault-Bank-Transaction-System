@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken")
 
 
 async function authMiddleware(req, res, next) {
-    const token = req.cookies.token || req.header.authorization.split("")[1]
+    const token = req.cookies.token || req.headers.authorization?.split(" ")[1]
 
     if(!token){
         return res.status(401).json({
@@ -13,9 +13,15 @@ async function authMiddleware(req, res, next) {
 
     try{
 
-        const decoded = jwt.verify(token, process.eventNames.JWT_SECRTE)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-        const user = await userModel.findOne(decoded.userId)
+        const user = await userModel.findOne({ _id: decoded.userId })
+
+        if(!user){
+            return res.status(401).json({
+                message: "Unauthorized access, token is invalid"
+            })
+        }
 
         req.user = user
 
@@ -26,4 +32,8 @@ async function authMiddleware(req, res, next) {
             message: "Unauthorized access, token is invalid"
         })
     }
+}
+
+module.exports = {
+    authMiddleware
 }
