@@ -39,8 +39,7 @@ const sendMail = async (to , subject, text, html) => {
         });
 
 
-        console.log('Message send: %s', info.messageId);
-        console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+        console.log('Message sent: %s', info.messageId);
         
     } catch (error) {
         console.error('Error sending email:', error);
@@ -50,9 +49,8 @@ const sendMail = async (to , subject, text, html) => {
 
 async function sendRegistrationEmail(userEmail, name){
     const subject = 'Welcome to KoraVault Bank';
-    const text = `Hello ${name},\n\n Thank you for registering with KoraVault Bank.We're delighted to have you on board!\n\nBest regards,\nKoraVault Bank Team`;
-    const html = `<p>Hello ${name},</p><p>Thank you for registering at KoraVault Bank. We're excited to have
-    you on board!</p><p>Best regards,<br>KoraVault Bank Team</p>`;
+    const text = `Hello ${name},\n\nThank you for registering with KoraVault Bank. We're delighted to have you on board!\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `<p>Hello ${name},</p><p>Thank you for registering with KoraVault Bank. We're delighted to have you on board!</p><p>Best regards,<br>KoraVault Bank Team</p>`;
 
     await sendMail(userEmail, subject, text, html);
 }
