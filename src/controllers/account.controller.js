@@ -1,4 +1,5 @@
 const accountModel = require("../models/account.model");
+const emailService = require("../services/email.service");
 
 
 async function createAccountController(req, res) {
@@ -8,6 +9,12 @@ async function createAccountController(req, res) {
     const account = await accountModel.create({
         user: user._id
     })
+
+    await emailService.sendAccountCreatedEmail(
+        user.email,
+        user.name,
+        account
+    )
 
     res.status(201).json({
         account
