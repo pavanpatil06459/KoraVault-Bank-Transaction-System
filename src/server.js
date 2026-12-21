@@ -2,6 +2,10 @@ require("dotenv").config({
     path: require("path").join(__dirname, ".env")
 })
 
+const dns = require("dns")
+
+dns.setServers(["1.1.1.1", "8.8.8.8"])
+
 const app = require("./app")
 const connectToDB = require("./config/db")
 
