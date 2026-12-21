@@ -8,6 +8,8 @@ const transporter = nodemailer.createTransport({
         clientId: process.env.CLIENT_ID,
         clientSecret: process.env.CLIENT_SECRET,
         refreshToken: process.env.REFRESH_TOKEN,
+        accessUrl: 'https://oauth2.googleapis.com/token',
+        requestTimeout: 30000,
     },
 });
 
@@ -55,6 +57,29 @@ async function sendRegistrationEmail(userEmail, name){
     await sendMail(userEmail, subject, text, html);
 }
 
+async function sendAccountCreatedEmail(userEmail, name, account){
+    const accountId = account._id.toString();
+    const subject = 'Your KoraVault Bank account is ready';
+    const text = `Hello ${name},\n\nYour KoraVault Bank account was created successfully.\n\nAccount ID: ${accountId}\nStatus: ${account.status}\nCurrency: ${account.currency}\n\nYou can now use your account for banking transactions.\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `
+        <div style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+            <h2 style="color: #0f766e;">Your account is ready</h2>
+            <p>Hello ${name},</p>
+            <p>Your KoraVault Bank account was created successfully.</p>
+            <div style="background: #f0fdfa; border-left: 4px solid #0f766e; padding: 16px; margin: 20px 0;">
+                <p style="margin: 4px 0;"><strong>Account ID:</strong> ${accountId}</p>
+                <p style="margin: 4px 0;"><strong>Status:</strong> ${account.status}</p>
+                <p style="margin: 4px 0;"><strong>Currency:</strong> ${account.currency}</p>
+            </div>
+            <p>You can now use your account for banking transactions.</p>
+            <p>Best regards,<br><strong>KoraVault Bank Team</strong></p>
+        </div>
+    `;
+
+    await sendMail(userEmail, subject, text, html);
+}
+
 module.exports = {
-    sendRegistrationEmail
+    sendRegistrationEmail,
+    sendAccountCreatedEmail
 }
