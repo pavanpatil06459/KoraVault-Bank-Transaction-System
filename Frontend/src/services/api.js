@@ -1,7 +1,7 @@
 
 import axios from 'axios'
 
-let csrfToken
+let csrfToken = null
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -11,6 +11,7 @@ const api = axios.create({
   },
 })
 
+// Request interceptor
 api.interceptors.request.use(async (config) => {
   const token =
     localStorage.getItem('koravault_token') ||
@@ -38,8 +39,10 @@ api.interceptors.request.use(async (config) => {
   return config
 })
 
+// Response interceptor
 api.interceptors.response.use(
   (response) => response,
+
   async (error) => {
     const originalRequest = error.config
 
@@ -60,7 +63,11 @@ api.interceptors.response.use(
           ? localStorage
           : sessionStorage
 
-        storage.setItem('koravault_token', refreshResponse.data.token)
+        storage.setItem(
+          'koravault_token',
+          refreshResponse.data.token,
+        )
+
         storage.setItem(
           'koravault_user',
           JSON.stringify(refreshResponse.data.user),
@@ -75,6 +82,7 @@ api.interceptors.response.use(
         localStorage.removeItem('koravault_user')
         sessionStorage.removeItem('koravault_token')
         sessionStorage.removeItem('koravault_user')
+
         window.location.href = '/login'
       }
     }
