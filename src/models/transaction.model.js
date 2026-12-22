@@ -5,7 +5,7 @@ const transactionSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "account",
     required: function () {
-      return this.type === "TRANSFER";
+      return ["TRANSFER", "WITHDRAWAL", "REVERSAL"].includes(this.type);
     },
     index: true,
   },
@@ -13,7 +13,7 @@ const transactionSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "account",
     required: function () {
-      return this.type === "TRANSFER" || this.type === "DEPOSIT";
+      return ["TRANSFER", "DEPOSIT", "REVERSAL"].includes(this.type);
     },
     index: true,
   },
@@ -21,8 +21,8 @@ const transactionSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: {
-      values: ["TRANSFER", "DEPOSIT"],
-      message: "Type can be either TRANSFER or DEPOSIT",
+      values: ["TRANSFER", "DEPOSIT", "WITHDRAWAL", "REVERSAL"],
+      message: "Invalid transaction type",
     },
     default: "TRANSFER",
   },
@@ -46,6 +46,17 @@ const transactionSchema = new mongoose.Schema({
     required: [true, "Idempotency Key is required for creating a trasanction"],
     index: true,
     unique: true
+  },
+  providerPaymentId: {
+    type: String,
+    default: null,
+    index: true
+  },
+  reversedTransaction: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "transaction",
+    default: null,
+    index: true
   }
 }, {
   timestamps: true

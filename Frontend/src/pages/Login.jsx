@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   Eye,
@@ -18,11 +18,14 @@ const inputClass =
 function Login() {
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [rememberMe, setRememberMe] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const [recoveryMessage, setRecoveryMessage] = useState('')
+  const [recoveryMessage, setRecoveryMessage] = useState(
+    location.state?.message || '',
+  )
   const [loading, setLoading] = useState(false)
 
   if (isAuthenticated) {
@@ -145,6 +148,7 @@ function Login() {
                 {recoveryMessage}
               </motion.div>
             )}
+
           </AnimatePresence>
 
           <form onSubmit={submit} className="mt-8 space-y-5">
@@ -218,17 +222,12 @@ function Login() {
                 />
                 Remember me
               </label>
-              <button
-                type="button"
-                onClick={() =>
-                  setRecoveryMessage(
-                    'Password recovery is not available yet. Please contact KoraVault support.',
-                  )
-                }
+              <Link
+                to="/forgot-password"
                 className="font-medium text-cyan-200 hover:text-cyan-100"
               >
                 Forgot password?
-              </button>
+              </Link>
             </motion.div>
 
             <motion.button

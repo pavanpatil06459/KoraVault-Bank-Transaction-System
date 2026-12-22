@@ -1,6 +1,14 @@
 import { Landmark, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
-function AccountCard({ account, onDeactivate, onDelete, loading, deleting }) {
+function AccountCard({
+  account,
+  onDeactivate,
+  onReactivate,
+  onDelete,
+  loading,
+  deleting,
+}) {
   const isFrozen = account.status === "FROZEN"
   const isClosed = account.status === "CLOSED"
 
@@ -30,9 +38,25 @@ function AccountCard({ account, onDeactivate, onDelete, loading, deleting }) {
         <ShieldCheck size={16} className="text-cyan-200" />
         {account.currency} account
       </div>
+      <Link
+        to={`/accounts/${account._id}`}
+        className="mt-5 block text-center text-sm font-semibold text-cyan-200 hover:text-cyan-100"
+      >
+        View account details
+      </Link>
+
       {!isClosed && (
         <div className="mt-5 grid gap-2">
-          {!isFrozen && (
+          {isFrozen ? (
+            <button
+              type="button"
+              onClick={() => onReactivate(account._id)}
+              disabled={loading || deleting}
+              className="w-full rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-3 text-sm font-semibold text-cyan-200 disabled:opacity-60"
+            >
+              {loading ? 'Reactivating...' : 'Reactivate account'}
+            </button>
+          ) : (
             <button
               type="button"
               onClick={() => onDeactivate(account._id)}

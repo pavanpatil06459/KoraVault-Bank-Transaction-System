@@ -3,14 +3,23 @@ import { Plus } from 'lucide-react'
 import api from '../services/api.js'
 import AccountCard from '../components/AccountCard.jsx'
 import Loader from '../components/Loader.jsx'
+import Skeleton from '../components/Skeleton.jsx'
+import { useToast } from '../context/toast-context.js'
 
 function Accounts() {
+  const { showToast } = useToast()
   const [accounts, setAccounts] = useState([])
   const [loading, setLoading] = useState(false)
+  const [initialLoading, setInitialLoading] = useState(true)
   const [deactivatingAccountId, setDeactivatingAccountId] = useState('')
   const [deletingAccountId, setDeletingAccountId] = useState('')
   const [error, setError] = useState('')
   const [deposit, setDeposit] = useState({
+    accountId: '',
+    ammount: '',
+    idempotencyKey: crypto.randomUUID(),
+  })
+  const [withdrawal, setWithdrawal] = useState({
     accountId: '',
     ammount: '',
     idempotencyKey: crypto.randomUUID(),
@@ -25,8 +34,14 @@ function Accounts() {
           ...current,
           accountId: current.accountId || data.accounts[0]?._id || '',
         }))
+        setWithdrawal((current) => ({
+          ...current,
+          accountId: current.accountId || data.accounts[0]?._id || '',
+        }))
       } catch (requestError) {
         setError(requestError.message)
+      } finally {
+        setInitialLoading(false)
       }
     }
 
@@ -41,6 +56,7 @@ function Accounts() {
       const { data } = await api.post('/accounts/')
       const nextAccounts = [{ ...data.account, balance: 0 }, ...accounts]
       setAccounts(nextAccounts)
+      showToast('Account created successfully.')
       setDeposit((current) => ({
         ...current,
         accountId: current.accountId || data.account._id,
@@ -65,6 +81,7 @@ function Accounts() {
 
       const { data } = await api.get('/accounts/')
       setAccounts(data.accounts)
+      showToast('Deposit completed successfully.')
       setDeposit({
         accountId: deposit.accountId,
         ammount: '',
@@ -72,6 +89,33 @@ function Accounts() {
       })
     } catch (requestError) {
       setError(requestError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const withdrawMoney = async (event) => {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+
+    try {
+      await api.post(`/accounts/${withdrawal.accountId}/withdraw`, {
+        ammount: Number(withdrawal.ammount),
+        idempotencyKey: withdrawal.idempotencyKey,
+      })
+
+      const { data } = await api.get('/accounts/')
+      setAccounts(data.accounts)
+      setWithdrawal({
+        accountId: withdrawal.accountId,
+        ammount: '',
+        idempotencyKey: crypto.randomUUID(),
+      })
+      showToast('Withdrawal completed successfully.')
+    } catch (requestError) {
+      setError(requestError.message)
+      showToast(requestError.message, 'error')
     } finally {
       setLoading(false)
     }
@@ -90,8 +134,31 @@ function Accounts() {
             : account,
         ),
       )
+      showToast('Account deactivated.')
     } catch (requestError) {
       setError(requestError.message)
+    } finally {
+      setDeactivatingAccountId('')
+    }
+  }
+
+  const reactivateAccount = async (accountId) => {
+    setError('')
+    setDeactivatingAccountId(accountId)
+
+    try {
+      await api.post(`/accounts/${accountId}/reactivate`)
+      setAccounts((currentAccounts) =>
+        currentAccounts.map((account) =>
+          account._id === accountId
+            ? { ...account, status: 'ACTIVE' }
+            : account,
+        ),
+      )
+      showToast('Account reactivated.')
+    } catch (requestError) {
+      setError(requestError.message)
+      showToast(requestError.message, 'error')
     } finally {
       setDeactivatingAccountId('')
     }
@@ -118,6 +185,7 @@ function Accounts() {
             : account,
         ),
       )
+      showToast('Account closed.')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -144,6 +212,13 @@ function Accounts() {
 
       {error && <p className="mt-6 rounded-xl bg-rose-400/10 p-4 text-sm text-rose-300">{error}</p>}
       {loading && <Loader label="Updating account..." />}
+      {initialLoading && (
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <Skeleton className="h-56" />
+          <Skeleton className="h-56" />
+          <Skeleton className="h-56" />
+        </div>
+      )}
 
       {accounts.length > 0 && (
         <form
@@ -205,25 +280,74 @@ function Accounts() {
         </form>
       )}
 
-      {!loading && accounts.length === 0 && (
+      {accounts.length > 0 && (
+        <form
+          onSubmit={withdrawMoney}
+          className="mt-6 grid gap-4 rounded-3xl border border-white/10 bg-white/7 p-6 backdrop-blur-xl md:grid-cols-[1fr_0.7fr_1fr_auto]"
+        >
+          <select
+            required
+            value={withdrawal.accountId}
+            onChange={(event) =>
+              setWithdrawal({ ...withdrawal, accountId: event.target.value })
+            }
+            className="rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white"
+          >
+            {accounts.filter((account) => account.status === 'ACTIVE').map((account) => (
+              <option key={account._id} value={account._id}>
+                {account._id} ({account.currency})
+              </option>
+            ))}
+          </select>
+          <input
+            required
+            min="0.01"
+            step="0.01"
+            type="number"
+            value={withdrawal.ammount}
+            onChange={(event) =>
+              setWithdrawal({ ...withdrawal, ammount: event.target.value })
+            }
+            placeholder="Withdrawal amount"
+            className="rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white"
+          />
+          <input
+            required
+            value={withdrawal.idempotencyKey}
+            onChange={(event) =>
+              setWithdrawal({ ...withdrawal, idempotencyKey: event.target.value })
+            }
+            className="rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white"
+          />
+          <button
+            disabled={loading}
+            className="rounded-xl border border-rose-300/25 bg-rose-400/10 px-5 py-3 text-sm font-semibold text-rose-200 disabled:opacity-60"
+          >
+            Withdraw
+          </button>
+        </form>
+      )}
+
+      {!initialLoading && !loading && accounts.length === 0 && (
         <div className="mt-8 rounded-2xl border border-dashed border-cyan-300/20 bg-white/4 p-10 text-center backdrop-blur-xl">
           <p className="text-blue-100/80">No accounts found for your user.</p>
           <p className="mt-2 text-sm text-blue-100/45">Create an account to begin.</p>
         </div>
       )}
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {!initialLoading && <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {accounts.map((account) => (
           <AccountCard
             key={account._id}
             account={account}
             onDeactivate={deactivateAccount}
+            onReactivate={reactivateAccount}
             onDelete={deleteAccount}
             loading={deactivatingAccountId === account._id}
             deleting={deletingAccountId === account._id}
           />
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

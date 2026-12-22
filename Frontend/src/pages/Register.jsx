@@ -8,6 +8,7 @@ import {
   Landmark,
   LockKeyhole,
   Mail,
+  Phone,
   ShieldCheck,
   UserRound,
 } from 'lucide-react'
@@ -19,7 +20,12 @@ const inputClass =
 function Register() {
   const { register, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    mobileNumber: '',
+    password: '',
+  })
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -35,7 +41,12 @@ function Register() {
 
     try {
       await register(form)
-      navigate('/', { replace: true })
+      navigate('/login', {
+        replace: true,
+        state: {
+          message: 'Registration successful. Verify your email before logging in.',
+        },
+      })
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -46,6 +57,7 @@ function Register() {
   const fields = [
     { delay: 0.28, label: 'Full name', icon: UserRound, key: 'name', type: 'text', placeholder: 'Your full name', autoComplete: 'name' },
     { delay: 0.36, label: 'Email address', icon: Mail, key: 'email', type: 'email', placeholder: 'you@example.com', autoComplete: 'email' },
+    { delay: 0.44, label: 'Mobile number', icon: Phone, key: 'mobileNumber', type: 'tel', placeholder: '+919876543210', autoComplete: 'tel' },
   ]
 
   return (
@@ -167,7 +179,7 @@ function Register() {
             <motion.label
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.44 }}
+              transition={{ delay: 0.52 }}
               className="block"
             >
               <span className="mb-2.5 block text-sm text-blue-100/70">Password</span>
@@ -198,7 +210,7 @@ function Register() {
             <motion.button
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.52 }}
+              transition={{ delay: 0.60 }}
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.985 }}
               disabled={loading}

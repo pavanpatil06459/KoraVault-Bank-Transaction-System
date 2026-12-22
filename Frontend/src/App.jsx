@@ -8,6 +8,8 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Navbar from './components/Navbar.jsx'
 import Sidebar from './components/Sidebar.jsx'
@@ -20,6 +22,10 @@ const Accounts = lazy(() => import('./pages/Accounts.jsx'))
 const Transfer = lazy(() => import('./pages/Transfer.jsx'))
 const Transactions = lazy(() => import('./pages/Transactions.jsx'))
 const Profile = lazy(() => import('./pages/Profile.jsx'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'))
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'))
+const AccountDetails = lazy(() => import('./pages/AccountDetails.jsx'))
 
 function AppLayout() {
   const location = useLocation()
@@ -48,16 +54,22 @@ function AppLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Suspense fallback={<Loader label="Loading KoraVault..." />}>
-          <Routes>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Suspense fallback={<Loader label="Loading KoraVault..." />}>
+              <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/verify-email/:token" element={<VerifyEmail />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/accounts" element={<Accounts />} />
+              <Route path="/accounts/:accountId" element={<AccountDetails />} />
               <Route path="/transfer" element={<Transfer />} />
               <Route path="/transactions" element={<Transactions />} />
               <Route path="/profile" element={<Profile />} />
@@ -65,9 +77,11 @@ function App() {
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </AuthProvider>
+              </Routes>
+            </Suspense>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </BrowserRouter>
   )
 }

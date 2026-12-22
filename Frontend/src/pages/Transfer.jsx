@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, RefreshCw } from 'lucide-react'
 import api from '../services/api.js'
+import { useToast } from '../context/toast-context.js'
 
 function Transfer() {
+  const { showToast } = useToast()
   const [accounts, setAccounts] = useState([])
   const [form, setForm] = useState({
     fromAccount: accounts[0]?._id || '',
@@ -13,6 +15,7 @@ function Transfer() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   useEffect(() => {
     const loadAccounts = async () => {
@@ -33,6 +36,10 @@ function Transfer() {
 
   const submit = async (event) => {
     event.preventDefault()
+    setConfirmOpen(true)
+  }
+
+  const confirmTransfer = async () => {
     setError('')
     setMessage('')
     setLoading(true)
@@ -44,6 +51,7 @@ function Transfer() {
       })
 
       setMessage('Transaction completed successfully.')
+      showToast('Transfer completed successfully.')
       setForm({
         ...form,
         toAccount: '',
@@ -52,8 +60,10 @@ function Transfer() {
       })
     } catch (requestError) {
       setError(requestError.message)
+      showToast(requestError.message, 'error')
     } finally {
       setLoading(false)
+      setConfirmOpen(false)
     }
   }
 
@@ -141,6 +151,36 @@ function Transfer() {
           {!loading && <ArrowRight size={18} />}
         </button>
       </form>
+
+      {confirmOpen && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/80 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-cyan-300/20 bg-slate-950 p-6 shadow-2xl">
+            <h2 className="text-xl font-semibold text-white">Confirm transfer</h2>
+            <p className="mt-3 text-sm leading-6 text-blue-100/60">
+              Transfer <strong className="text-cyan-200">INR {form.ammount}</strong> from{' '}
+              <span className="break-all">{form.fromAccount}</span> to{' '}
+              <span className="break-all">{form.toAccount}</span>?
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(false)}
+                className="flex-1 rounded-xl border border-white/10 px-4 py-3 text-sm text-blue-100/70"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmTransfer}
+                disabled={loading}
+                className="flex-1 rounded-xl bg-linear-to-r from-cyan-300 to-blue-500 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-60"
+              >
+                {loading ? 'Processing...' : 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

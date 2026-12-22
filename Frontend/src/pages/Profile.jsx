@@ -4,7 +4,7 @@ import {
   Camera,
   LogOut,
   Mail,
-  ShieldCheck,
+  Phone,
   UserRound,
 } from 'lucide-react'
 import api from '../services/api.js'
@@ -15,6 +15,7 @@ function Profile() {
   const [profile, setProfile] = useState({
     name: user?.name || '',
     dateOfBirth: '',
+    mobileNumber: user?.mobileNumber || '',
     profilePhoto: user?.profilePhoto || '',
   })
   const [loading, setLoading] = useState(false)
@@ -32,6 +33,7 @@ function Profile() {
           dateOfBirth: profileUser.dateOfBirth
             ? profileUser.dateOfBirth.slice(0, 10)
             : '',
+          mobileNumber: profileUser.mobileNumber || '',
           profilePhoto: profileUser.profilePhoto || '',
         })
         updateUser(profileUser)
@@ -53,6 +55,7 @@ function Profile() {
       const { data } = await api.patch('/auth/profile', {
         name: profile.name,
         dateOfBirth: profile.dateOfBirth || null,
+        mobileNumber: profile.mobileNumber,
       })
 
       updateUser(data.user)
@@ -157,6 +160,23 @@ function Profile() {
           </label>
 
           <label className="block">
+            <span className="mb-2 block text-sm text-blue-100/70">Mobile number</span>
+            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4">
+              <Phone size={18} className="text-cyan-200" />
+              <input
+                required
+                type="tel"
+                value={profile.mobileNumber}
+                onChange={(event) =>
+                  setProfile({ ...profile, mobileNumber: event.target.value })
+                }
+                placeholder="+919876543210"
+                className="w-full bg-transparent py-3 text-sm text-white outline-none"
+              />
+            </div>
+          </label>
+
+          <label className="block">
             <span className="mb-2 block text-sm text-blue-100/70">Date of birth</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4">
               <CalendarDays size={18} className="text-cyan-200" />
@@ -175,11 +195,6 @@ function Profile() {
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-blue-100/75">
             <Mail size={18} className="text-cyan-200" />
             {user?.email}
-          </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-blue-100/75">
-            <ShieldCheck size={18} className="text-cyan-200" />
-            JWT authentication active
           </div>
 
           <button

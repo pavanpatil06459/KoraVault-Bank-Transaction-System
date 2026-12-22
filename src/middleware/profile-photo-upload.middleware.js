@@ -1,15 +1,4 @@
-const fs = require("fs")
-const path = require("path")
-const crypto = require("crypto")
 const multer = require("multer")
-
-const uploadDirectory = path.join(
-    __dirname,
-    "..",
-    "..",
-    "uploads",
-    "profile"
-)
 const allowedMimeTypes = new Set([
     "image/jpeg",
     "image/png",
@@ -17,18 +6,8 @@ const allowedMimeTypes = new Set([
     "image/gif"
 ])
 
-fs.mkdirSync(uploadDirectory, { recursive: true })
-
-const storage = multer.diskStorage({
-    destination: uploadDirectory,
-    filename: (req, file, callback) => {
-        const extension = path.extname(file.originalname).toLowerCase()
-        callback(null, `${req.user._id}-${crypto.randomUUID()}${extension}`)
-    }
-})
-
 const profilePhotoUpload = multer({
-    storage,
+    storage: multer.memoryStorage(),
     limits: {
         fileSize: 5 * 1024 * 1024
     },

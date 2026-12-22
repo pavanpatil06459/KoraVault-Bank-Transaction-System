@@ -22,5 +22,11 @@ transactionRoutes.get(
     transactionController.getTransactions
 )
 
+transactionRoutes.post(
+    "/:transactionId/reverse",
+    authMidlleware.authMiddleware,
+    transactionController.reverseTransaction
+)
+
 
 module.exports = transactionRoutes;

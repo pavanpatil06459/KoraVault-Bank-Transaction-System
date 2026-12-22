@@ -40,9 +40,8 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (details) => {
     const { data } = await api.post('/auth/register', details)
-    saveSession(data)
     return data
-  }, [saveSession])
+  }, [])
 
   const logout = useCallback(() => {
     localStorage.removeItem('koravault_token')

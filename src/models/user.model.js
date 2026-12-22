@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
         "Please enter a valid email address",
       ],
+      set: (value) => value?.trim(),
       unique: true,
     },
 
@@ -20,6 +21,34 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Name is required"],
       trim: true,
+    },
+
+    mobileNumber: {
+      type: String,
+      required: [true, "Mobile number is required"],
+      trim: true,
+      match: [
+        /^\+[1-9]\d{7,14}$/,
+        "Mobile number must include country code, for example +919876543210",
+      ],
+      unique: true,
+    },
+
+    mobileVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    passwordResetOtpHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    passwordResetOtpExpires: {
+      type: Date,
+      select: false,
+      default: null,
     },
 
     dateOfBirth: {
@@ -31,6 +60,35 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
       trim: true,
+    },
+
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    emailVerificationTokenHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    emailVerificationExpires: {
+      type: Date,
+      select: false,
+      default: null,
+    },
+
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    passwordResetExpires: {
+      type: Date,
+      select: false,
+      default: null,
     },
 
     password: {

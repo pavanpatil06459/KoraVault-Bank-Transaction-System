@@ -16,6 +16,7 @@ const transporter = nodemailer.createTransport({
 
 // Verifying the connection configuration
 
+if (process.env.EMAIL_DISABLED !== "true") {
 transporter.verify((error, success) => {
     if (error) {
         console.error('Error connection to email service:', error);
@@ -25,12 +26,17 @@ transporter.verify((error, success) => {
         
     }
 });
+}
 
 
 
 
 // Function to send email 
 const sendMail = async (to , subject, text, html) => {
+    if (process.env.EMAIL_DISABLED === "true") {
+        return
+    }
+
     try {
         const info = await transporter.sendMail({
             from: `"KoraVault Bank Backend" <${process.env.EMAIL_USER}>`, //sender address
@@ -121,9 +127,27 @@ async function sendDepositCompletedEmail(userEmail, name, transaction) {
     await sendMail(userEmail, subject, text, html);
 }
 
+async function sendEmailVerification(userEmail, name, verificationUrl) {
+    const subject = 'Verify your KoraVault Bank email';
+    const text = `Hello ${name},\n\nVerify your email by opening this link:\n${verificationUrl}\n\nThis link expires in 24 hours.\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `<p>Hello ${name},</p><p>Verify your email by opening the link below.</p><p><a href="${verificationUrl}">Verify email</a></p><p>This link expires in 24 hours.</p><p>Best regards,<br>KoraVault Bank Team</p>`;
+
+    await sendMail(userEmail, subject, text, html);
+}
+
+async function sendPasswordReset(userEmail, name, resetUrl) {
+    const subject = 'Reset your KoraVault Bank password';
+    const text = `Hello ${name},\n\nReset your password by opening this link:\n${resetUrl}\n\nThis link expires in 30 minutes.\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `<p>Hello ${name},</p><p>Reset your password by opening the link below.</p><p><a href="${resetUrl}">Reset password</a></p><p>This link expires in 30 minutes.</p><p>Best regards,<br>KoraVault Bank Team</p>`;
+
+    await sendMail(userEmail, subject, text, html);
+}
+
 module.exports = {
     sendRegistrationEmail,
     sendAccountCreatedEmail,
     sendTransactionCompletedEmail,
-    sendDepositCompletedEmail
+    sendDepositCompletedEmail,
+    sendEmailVerification,
+    sendPasswordReset
 }
