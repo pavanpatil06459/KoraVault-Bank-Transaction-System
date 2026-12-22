@@ -22,12 +22,29 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    dateOfBirth: {
+      type: Date,
+      default: null,
+    },
+
+    profilePhoto: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     password: {
       type: String,
       required: [true, "Password is required"],
       minlength: [8, "Password must be at least 8 characters"],
       select: false,
     },
+    systemUser:{
+      type: Boolean,
+      default: false,
+      imuutable: true,
+      select: false
+    }
   },
   {
     timestamps: true,
