@@ -2,6 +2,15 @@ const userModel = require("../models/user.model")
 const jwt = require("jsonwebtoken")
 const emailService = require("../services/email.service")
 
+function publicUser(user) {
+    return {
+        _id: user._id,
+        email: user.email,
+        name: user.name,
+        dateOfBirth: user.dateOfBirth || null,
+        profilePhoto: user.profilePhoto || ""
+    }
+}
 
 // user register controller and 
 // POST / api/auth/register
@@ -32,11 +41,7 @@ await emailService.sendRegistrationEmail(user.email, user.name)
 
 res.cookie("token",token)
 res.status(201).json({
-    user:{
-        _id:user._id,
-        email:user.email,
-        name:user.name
-    },
+    user: publicUser(user),
     token
 })
 
@@ -69,16 +74,77 @@ async function userLoginController(req,res){
 
 res.cookie("token",token)
 res.status(200).json({
-    user:{
-        _id:user._id,
-        email:user.email,
-        name:user.name
-    },
+    user: publicUser(user),
     token
 })
 }
 
+async function getProfileController(req, res) {
+    return res.status(200).json({
+        user: publicUser(req.user)
+    })
+}
+
+async function updateProfileController(req, res) {
+    const { name, dateOfBirth } = req.body
+
+    if (
+        name !== undefined &&
+        (typeof name !== "string" || name.trim().length === 0)
+    ) {
+        return res.status(400).json({
+            message: "Name must be a non-empty string"
+        })
+    }
+
+    if (dateOfBirth !== undefined && dateOfBirth !== null && dateOfBirth !== "") {
+        const parsedDate = new Date(dateOfBirth)
+
+        if (Number.isNaN(parsedDate.getTime()) || parsedDate > new Date()) {
+            return res.status(400).json({
+                message: "Date of birth must be a valid past date"
+            })
+        }
+
+        req.user.dateOfBirth = parsedDate
+    } else if (dateOfBirth !== undefined) {
+        req.user.dateOfBirth = null
+    }
+
+    if (name !== undefined) {
+        req.user.name = name.trim()
+    }
+
+    await req.user.save()
+
+    return res.status(200).json({
+        message: "Profile updated successfully",
+        user: publicUser(req.user)
+    })
+}
+
+async function uploadProfilePhotoController(req, res) {
+    if (!req.file) {
+        return res.status(400).json({
+            message: "Profile photo is required"
+        })
+    }
+
+    req.user.profilePhoto =
+        `${req.protocol}://${req.get("host")}/uploads/profile/${req.file.filename}`
+
+    await req.user.save()
+
+    return res.status(200).json({
+        message: "Profile photo updated successfully",
+        user: publicUser(req.user)
+    })
+}
+
 module.exports = {
     userRegisterController, 
-    userLoginController
+    userLoginController,
+    getProfileController,
+    updateProfileController,
+    uploadProfilePhotoController
 }
