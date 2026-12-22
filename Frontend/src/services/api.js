@@ -1,9 +1,10 @@
+
 import axios from 'axios'
 
 let csrfToken
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -23,11 +24,11 @@ api.interceptors.request.use(async (config) => {
     delete config.headers['Content-Type']
   }
 
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(config.method?.toUpperCase())) {
+  const method = config.method?.toUpperCase()
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     if (!csrfToken) {
-      const response = await axios.get('/api/auth/csrf-token', {
-        withCredentials: true,
-      })
+      const response = await api.get('/auth/csrf-token')
       csrfToken = response.data.csrfToken
     }
 
@@ -53,11 +54,8 @@ api.interceptors.response.use(
       originalRequest._retry = true
 
       try {
-        const refreshResponse = await axios.post(
-          '/api/auth/refresh',
-          {},
-          { withCredentials: true },
-        )
+        const refreshResponse = await api.post('/auth/refresh', {})
+
         const storage = localStorage.getItem('koravault_token')
           ? localStorage
           : sessionStorage
