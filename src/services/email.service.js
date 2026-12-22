@@ -79,7 +79,51 @@ async function sendAccountCreatedEmail(userEmail, name, account){
     await sendMail(userEmail, subject, text, html);
 }
 
+async function sendTransactionCompletedEmail(userEmail, name, transaction) {
+    const transactionId = transaction._id.toString();
+    const subject = 'KoraVault Bank transaction completed';
+    const text = `Hello ${name},\n\nYour KoraVault Bank transaction was completed successfully.\n\nTransaction ID: ${transactionId}\nAmount: ${transaction.ammount} ${transaction.currency || 'INR'}\nStatus: ${transaction.status}\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `
+        <div style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+            <h2 style="color: #0f766e;">Transaction completed</h2>
+            <p>Hello ${name},</p>
+            <p>Your KoraVault Bank transaction was completed successfully.</p>
+            <div style="background: #f0fdfa; border-left: 4px solid #0f766e; padding: 16px; margin: 20px 0;">
+                <p style="margin: 4px 0;"><strong>Transaction ID:</strong> ${transactionId}</p>
+                <p style="margin: 4px 0;"><strong>Amount:</strong> ${transaction.ammount} ${transaction.currency || 'INR'}</p>
+                <p style="margin: 4px 0;"><strong>Status:</strong> ${transaction.status}</p>
+            </div>
+            <p>Best regards,<br><strong>KoraVault Bank Team</strong></p>
+        </div>
+    `;
+
+    await sendMail(userEmail, subject, text, html);
+}
+
+async function sendDepositCompletedEmail(userEmail, name, transaction) {
+    const transactionId = transaction._id.toString();
+    const subject = 'KoraVault Bank deposit completed';
+    const text = `Hello ${name},\n\nYour KoraVault Bank deposit was completed successfully.\n\nTransaction ID: ${transactionId}\nAmount: ${transaction.ammount} ${transaction.currency || 'INR'}\nStatus: ${transaction.status}\n\nBest regards,\nKoraVault Bank Team`;
+    const html = `
+        <div style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+            <h2 style="color: #0f766e;">Deposit completed</h2>
+            <p>Hello ${name},</p>
+            <p>Your KoraVault Bank deposit was completed successfully.</p>
+            <div style="background: #f0fdfa; border-left: 4px solid #0f766e; padding: 16px; margin: 20px 0;">
+                <p style="margin: 4px 0;"><strong>Transaction ID:</strong> ${transactionId}</p>
+                <p style="margin: 4px 0;"><strong>Amount:</strong> ${transaction.ammount} ${transaction.currency || 'INR'}</p>
+                <p style="margin: 4px 0;"><strong>Status:</strong> ${transaction.status}</p>
+            </div>
+            <p>Best regards,<br><strong>KoraVault Bank Team</strong></p>
+        </div>
+    `;
+
+    await sendMail(userEmail, subject, text, html);
+}
+
 module.exports = {
     sendRegistrationEmail,
-    sendAccountCreatedEmail
+    sendAccountCreatedEmail,
+    sendTransactionCompletedEmail,
+    sendDepositCompletedEmail
 }
