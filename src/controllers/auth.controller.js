@@ -59,6 +59,7 @@ function setAccessCookie(res, accessToken) {
 
 // User Register Controller
 // POST /api/auth/register
+
 async function userRegisterController(req, res) {
     const { email, password, name, mobileNumber } = req.body
 
@@ -71,7 +72,7 @@ async function userRegisterController(req, res) {
     const isExists = await userModel.findOne({
         $or: [
             { email },
-            { mobileNumber: mobileNumber.trim() }
+            { mobileNumber: normalizeMobileNumber(mobileNumber) }
         ]
     })
 
@@ -89,13 +90,19 @@ async function userRegisterController(req, res) {
         mobileNumber: normalizeMobileNumber(mobileNumber)
     })
 
-    await emailService.sendRegistrationEmail(user.email, user.name)
-
-    return res.status(201).json({
+    // Send registration response immediately.
+    res.status(201).json({
         message: "Registration successful. Please verify your email before logging in.",
         user: publicUser(user)
     })
+
+    // Send verification email without delaying the response.
+    emailService.sendRegistrationEmail(user.email, user.name)
+        .catch((error) => {
+            console.error("Registration email failed:", error)
+        })
 }
+
 
 // User Login Controller
 // POST /api/auth/login
